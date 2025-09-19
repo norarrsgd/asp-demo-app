@@ -8,7 +8,7 @@ public record JwtSettings
 	
 	public string Audience { get; init; } = string.Empty;
 	
-	public int ExpirationMinutes { get; init; } = 30;
+	public int ExpirationMinutes { get; init; }
 	
-	public int RefreshTokenExpirationMinutes { get; init; } = 60;
+	public int RefreshTokenExpirationMinutes { get; init; }
 }

@@ -27,7 +27,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		{
 			AccessToken = token,
 			TokenType = Constants.AuthType,
-			ExpiresIn = _jwtSettings.ExpirationMinutes * 60,
+			ExpiresIn = _jwtSettings.ExpirationMinutes,
 			Scope = "api",
 			RefreshToken = refreshToken
 		};
@@ -53,7 +53,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		{
 			AccessToken = token,
 			TokenType = Constants.AuthType,
-			ExpiresIn = _jwtSettings.ExpirationMinutes * 60,
+			ExpiresIn = _jwtSettings.ExpirationMinutes,
 			Scope = "api",
 			RefreshToken = refreshToken
 		};
@@ -103,7 +103,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		{
 			AccessToken = newAccessToken,
 			TokenType = Constants.AuthType,
-			ExpiresIn = _jwtSettings.ExpirationMinutes * 60,
+			ExpiresIn = _jwtSettings.ExpirationMinutes,
 			Scope = "api",
 			RefreshToken = newRefreshToken
 		};

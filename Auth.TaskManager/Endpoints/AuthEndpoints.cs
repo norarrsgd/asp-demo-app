@@ -4,7 +4,12 @@ public static class AuthEndpoints
 {
 	public static void MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapPost("api/auth/token", GetToken).WithName(nameof(GetToken));
+		endpoints.MapPost("api/auth/token", GetToken)
+			.WithName(nameof(GetToken))
+			.AllowAnonymous();
+		endpoints.MapGet("api/auth/validate", ValidateToken)
+			.WithName(nameof(ValidateToken))
+			.RequireAuthorization();
 	}
 
 	private static IResult GetToken(TokenRequest request, IAuthenticationService authenticationService)
@@ -20,4 +25,11 @@ public static class AuthEndpoints
 
 		return tokenResponse == null ? Results.Unauthorized() : Results.Ok(tokenResponse);
 	}
+
+	private static IResult ValidateToken(IAuthenticationService authenticationService)
+		=> Results.Ok(new
+		{
+			message = "Token is valid",
+			timestamp = DateTime.UtcNow
+		});
 }
