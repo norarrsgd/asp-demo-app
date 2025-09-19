@@ -1,8 +1,3 @@
-using Api.TaskManager.Endpoints;
-using Api.TaskManager.Interface;
-using Api.TaskManager.Models;
-using Api.TaskManager.Services;
-
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Configure authentication settings

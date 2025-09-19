@@ -1,11 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-using Api.TaskManager.Interface;
-using Api.TaskManager.Models;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-
 namespace Api.TaskManager.Services;
 
 public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<ClientCredentialsSettings> clientSettings) : IAuthenticationService

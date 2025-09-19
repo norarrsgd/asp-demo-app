@@ -1,6 +1,3 @@
-using Api.TaskManager.Interface;
-using Api.TaskManager.Models;
-
 namespace Api.TaskManager.Endpoints;
 
 public static class AuthEndpoints
