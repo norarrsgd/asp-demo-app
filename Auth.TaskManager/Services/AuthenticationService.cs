@@ -10,6 +10,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		{
 			Constants.GrantTypes.ClientCredentials => _AuthenticateClientCredentials(request),
 			Constants.GrantTypes.Password => _AuthenticateUserCredentials(request),
+			Constants.GrantTypes.RefreshToken => _AuthenticateRefreshToken(request),
 			_ => null
 		};
 
@@ -20,13 +21,15 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 			return null;
 
 		string token = _GenerateJwtToken(clientCredential.ClientId, null);
+		string refreshToken = _GenerateRefreshToken(clientCredential.ClientId, null);
 
 		return new()
 		{
 			AccessToken = token,
-			TokenType = Constants.TokenType,
+			TokenType = Constants.AuthType,
 			ExpiresIn = _jwtSettings.ExpirationMinutes * 60,
-			Scope = "api"
+			Scope = "api",
+			RefreshToken = refreshToken
 		};
 	}
 
@@ -34,33 +37,76 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 	{
 		if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			return null;
-		
+
 		ClientCredential? clientCredential = _ValidateClientCredentials(request.ClientId, request.ClientSecret);
 		if (clientCredential == null)
 			return null;
-		
+
 		UserCredential? userCredential = _ValidateUserCredentials(request.Username, request.Password);
 		if (userCredential == null)
 			return null;
 
 		string token = _GenerateJwtToken(clientCredential.ClientId, userCredential);
+		string refreshToken = _GenerateRefreshToken(clientCredential.ClientId, userCredential);
 
 		return new()
 		{
 			AccessToken = token,
-			TokenType = Constants.TokenType,
+			TokenType = Constants.AuthType,
 			ExpiresIn = _jwtSettings.ExpirationMinutes * 60,
-			Scope = "api"
+			Scope = "api",
+			RefreshToken = refreshToken
 		};
 	}
 
-	private ClientCredential? _ValidateClientCredentials(string clientId, string clientSecret)
-		=> _clientSettings.ValidClients.FirstOrDefault(c => c.ClientId == clientId && c.ClientSecret == clientSecret);
-
-	private UserCredential? _ValidateUserCredentials(string username, string password)
+	private TokenResponse? _AuthenticateRefreshToken(TokenRequest request)
 	{
-		// TODO: Implement checking a persistent user store with hashed passwords
-		return null;
+		if (string.IsNullOrWhiteSpace(request.RefreshToken))
+			return null;
+
+		// Validate client credentials
+		ClientCredential? clientCredential = _ValidateClientCredentials(request.ClientId, request.ClientSecret);
+		if (clientCredential == null)
+			return null;
+
+		// Validate and extract claims from refresh token
+		ClaimsPrincipal? principal = _ValidateRefreshToken(request.RefreshToken);
+		if (principal == null)
+			return null;
+
+		// Extract user information from the refresh token claims
+		string? clientIdClaim = principal.FindFirst(Constants.Claims.ClientId)?.Value;
+		string? userIdClaim = principal.FindFirst(Constants.Claims.UserId)?.Value;
+
+		// Ensure the client ID matches
+		if (clientIdClaim != request.ClientId)
+			return null;
+
+		// Generate new tokens
+		UserCredential? userCredential = null;
+		if (!string.IsNullOrWhiteSpace(userIdClaim))
+		{
+			// TODO: For user tokens, we'd typically look up the user from the database. For now, we'll reconstruct from claims.
+			userCredential = new()
+			{
+				UserId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty,
+				Username = principal.FindFirst(ClaimTypes.Name)?.Value ?? string.Empty,
+				Email = principal.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty,
+				Roles = [.. principal.FindAll(ClaimTypes.Role).Select(c => c.Value)]
+			};
+		}
+
+		string newAccessToken = _GenerateJwtToken(clientCredential.ClientId, userCredential);
+		string newRefreshToken = _GenerateRefreshToken(clientCredential.ClientId, userCredential);
+
+		return new()
+		{
+			AccessToken = newAccessToken,
+			TokenType = Constants.AuthType,
+			ExpiresIn = _jwtSettings.ExpirationMinutes * 60,
+			Scope = "api",
+			RefreshToken = newRefreshToken
+		};
 	}
 
 	private string _GenerateJwtToken(string clientId, UserCredential? user)
@@ -104,5 +150,95 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 
 		SecurityToken? token = tokenHandler.CreateToken(tokenDescriptor);
 		return tokenHandler.WriteToken(token);
+	}
+
+	private string _GenerateRefreshToken(string clientId, UserCredential? user)
+	{
+		JwtSecurityTokenHandler tokenHandler = new();
+		byte[] key = Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
+
+		List<Claim> claims =
+		[
+			new(Constants.Claims.ClientId, clientId),
+			new(Constants.Claims.Scope, "api"),
+			new(Constants.Claims.TokenType, Constants.GrantTypes.RefreshToken)
+		];
+
+		if (user != null)
+		{
+			// Add user-specific claims
+			claims.AddRange([
+				new(ClaimTypes.Name, user.Username),
+				new(ClaimTypes.NameIdentifier, user.UserId),
+				new(ClaimTypes.Email, user.Email),
+				new(Constants.Claims.UserId, user.Username)
+			]);
+
+			// Add role claims
+			claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
+		}
+		else
+		{
+			// For client credentials, use client_id as the name
+			claims.Add(new(ClaimTypes.Name, clientId));
+		}
+
+		SecurityTokenDescriptor tokenDescriptor = new()
+		{
+			Subject = new(claims),
+			Expires = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+			Issuer = _jwtSettings.Issuer,
+			Audience = _jwtSettings.Audience,
+			SigningCredentials = new(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+		};
+
+		SecurityToken? token = tokenHandler.CreateToken(tokenDescriptor);
+		return tokenHandler.WriteToken(token);
+	}
+
+	private ClientCredential? _ValidateClientCredentials(string clientId, string clientSecret)
+		=> _clientSettings.ValidClients.FirstOrDefault(c => c.ClientId == clientId && c.ClientSecret == clientSecret);
+
+	private UserCredential? _ValidateUserCredentials(string username, string password)
+	{
+		// TODO: Implement checking a persistent user store with hashed passwords
+		Console.WriteLine($"Username: {username}, Password: {password}");
+		
+		return null;
+	}
+
+	private ClaimsPrincipal? _ValidateRefreshToken(string refreshToken)
+	{
+		try
+		{
+			JwtSecurityTokenHandler tokenHandler = new();
+			byte[] key = Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
+
+			TokenValidationParameters validationParameters = new()
+			{
+				ValidateIssuerSigningKey = true,
+				IssuerSigningKey = new SymmetricSecurityKey(key),
+				ValidateIssuer = true,
+				ValidIssuer = _jwtSettings.Issuer,
+				ValidateAudience = true,
+				ValidAudience = _jwtSettings.Audience,
+				ValidateLifetime = true,
+				ClockSkew = TimeSpan.Zero
+			};
+
+			ClaimsPrincipal principal = tokenHandler.ValidateToken(refreshToken, validationParameters, out SecurityToken validatedToken);
+			
+			// Check if still valid
+			if (validatedToken.ValidTo < DateTime.UtcNow)
+				return null;
+
+			// Ensure this is actually a refresh token
+			string? tokenTypeClaim = principal.FindFirst(Constants.Claims.TokenType)?.Value;
+			return tokenTypeClaim != Constants.GrantTypes.RefreshToken ? null : principal;
+		}
+		catch
+		{
+			return null;
+		}
 	}
 }

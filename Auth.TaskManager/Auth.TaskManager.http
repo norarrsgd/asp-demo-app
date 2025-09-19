@@ -25,3 +25,14 @@ Content-Type: application/json
     "password": "{{Password}}",
     "grantType": "password"
 }
+
+### Refresh the access token using refresh_token grant
+POST {{Auth_TaskManager_HostAddress}}/api/auth/token
+Content-Type: application/json
+
+{
+    "clientId": "{{ClientId}}",
+    "clientSecret": "{{ClientSecret}}",
+    "grantType": "refresh_token",
+    "refreshToken": "refresh_token_from_previous_step"
+}

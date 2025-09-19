@@ -3,6 +3,8 @@ namespace Api.TaskManager.Models;
 public record TokenRequest
 {
 	public string GrantType { get; init; } = Constants.GrantTypes.ClientCredentials;
+	
+	public string RefreshToken { get; init; } = string.Empty;
 
 	public string ClientId { get; init; } = string.Empty;
 

@@ -2,13 +2,15 @@ namespace Api.TaskManager.Models;
 
 public class Constants
 {
-	public const string TokenType = "Bearer";
+	public const string AuthType = "Bearer";
 	
 	public struct GrantTypes
 	{
 		public const string ClientCredentials = "client_credentials";
 		
 		public const string Password = "password";
+		
+		public const string RefreshToken = "refresh_token";
 	}
 
 	public struct Claims
@@ -18,5 +20,7 @@ public class Constants
 		public const string UserId = "user_id";
 		
 		public const string Scope = "scope";
+		
+		public const string TokenType = "token_type";
 	}
 }
