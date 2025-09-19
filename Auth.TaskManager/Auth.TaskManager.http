@@ -1,6 +1,8 @@
 @Auth_TaskManager_HostAddress = http://localhost:5283
 @ClientId = your-client-id-here
 @ClientSecret = your-client-secret-here
+@Username = your-username-here
+@Password = your-password-here
 
 ### Authentication Examples for Task Manager API
 POST {{Auth_TaskManager_HostAddress}}/api/auth/token
@@ -12,3 +14,14 @@ Content-Type: application/json
   "grantType": "client_credentials"
 }
 
+### Authenticate with username and password
+POST {{Auth_TaskManager_HostAddress}}/api/auth/token
+Content-Type: application/json
+
+{
+    "clientId": "{{ClientId}}",
+    "clientSecret": "{{ClientSecret}}",
+    "username": "{{Username}}",
+    "password": "{{Password}}",
+    "grantType": "password"
+}

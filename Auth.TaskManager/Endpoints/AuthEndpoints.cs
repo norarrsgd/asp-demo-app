@@ -13,13 +13,11 @@ public static class AuthEndpoints
 	private static IResult GetToken(TokenRequest request, IAuthenticationService authenticationService)
 	{
 		if (string.IsNullOrWhiteSpace(request.ClientId) || string.IsNullOrWhiteSpace(request.ClientSecret))
-		{
 			return Results.BadRequest(new
 			{
 				error = "invalid_request",
 				error_description = "Client ID and Client Secret are required"
 			});
-		}
 
 		TokenResponse? tokenResponse = authenticationService.Authenticate(request);
 
