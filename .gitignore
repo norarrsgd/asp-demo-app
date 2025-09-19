@@ -7,4 +7,8 @@
 .vscode/
 .config/
 
+# Build results
+[Bb]in/
+[Oo]bj/
+
 *.DotSettings.user
