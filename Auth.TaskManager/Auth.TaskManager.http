@@ -4,7 +4,7 @@
 @Username = your-username-here
 @Password = your-password-here
 
-### Authentication Examples for Task Manager API
+### Authenticate with client credentials
 POST {{Auth_TaskManager_HostAddress}}/api/auth/token
 Content-Type: application/json
 
@@ -26,6 +26,10 @@ Content-Type: application/json
     "grantType": "password"
 }
 
+### Validate an access token
+GET {{Auth_TaskManager_HostAddress}}/api/auth/validate
+Authorization: Bearer your-access-token-here
+
 ### Refresh the access token using refresh_token grant
 POST {{Auth_TaskManager_HostAddress}}/api/auth/token
 Content-Type: application/json
@@ -34,5 +38,5 @@ Content-Type: application/json
     "clientId": "{{ClientId}}",
     "clientSecret": "{{ClientSecret}}",
     "grantType": "refresh_token",
-    "refreshToken": "refresh_token_from_previous_step"
+    "refreshToken": "your-refresh-token-here"
 }
