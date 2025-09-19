@@ -2,5 +2,5 @@ namespace Api.TaskManager.Models;
 
 public class ClientCredentialsSettings
 {
-    public List<ClientCredential> ValidClients { get; set; } = [];
+    public List<ClientCredential> ValidClients { get; init; } = [];
 }

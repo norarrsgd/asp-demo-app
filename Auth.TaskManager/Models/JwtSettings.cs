@@ -10,5 +10,5 @@ public record JwtSettings
 	
 	public int ExpirationMinutes { get; init; } = 30;
 	
-	public int RefreshTokenExpirationDays { get; init; } = 1;
+	public int RefreshTokenExpirationMinutes { get; init; } = 60;
 }

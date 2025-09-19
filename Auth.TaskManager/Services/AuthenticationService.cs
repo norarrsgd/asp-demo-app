@@ -186,7 +186,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		SecurityTokenDescriptor tokenDescriptor = new()
 		{
 			Subject = new(claims),
-			Expires = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+			Expires = DateTime.UtcNow.AddMinutes(_jwtSettings.RefreshTokenExpirationMinutes),
 			Issuer = _jwtSettings.Issuer,
 			Audience = _jwtSettings.Audience,
 			SigningCredentials = new(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
