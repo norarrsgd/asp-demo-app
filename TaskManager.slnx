@@ -1,10 +1,8 @@
-{
-  "solution": {
-    "projects": [
-      {
-        "path": "./Auth.TaskManager/Auth.TaskManager.csproj",
-        "name": "Auth.TaskManager"
-      }
-    ]
-  }
-}
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Auth.TaskManager/Auth.TaskManager.csproj" />
+</Solution>
