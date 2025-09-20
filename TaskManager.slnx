@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "projects": [
+      {
+        "path": "./Auth.TaskManager/Auth.TaskManager.csproj",
+        "name": "Auth.TaskManager"
+      }
+    ]
+  }
+}
