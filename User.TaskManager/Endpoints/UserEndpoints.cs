@@ -12,6 +12,7 @@ public static class UserEndpoints
 		endpoints.MapPost("api/user", CreateUserAsync)
 			.WithName(nameof(CreateUserAsync))
 			.Produces<ServiceResponse<string>>()
+			.RequireRateLimiting("PerIp100PerMinute")
 			.AllowAnonymous();
 		
 		endpoints.MapPut("api/user/{userId}", UpdateUserAsync)

@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text;
+using System.Threading.RateLimiting;
 using Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -34,6 +35,30 @@ if (jwtSettings != null)
 
 builder.Services.AddOpenApi();
 
+// Rate limiting: per-client IP fixed window (100 requests / 1 minute)
+builder.Services.AddRateLimiter(options =>
+{
+	options.AddPolicy("PerIp100PerMinute", httpContext =>
+		RateLimitPartition.GetFixedWindowLimiter(
+			httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+			_ => new()
+			{
+				PermitLimit = 100,
+				Window = TimeSpan.FromMinutes(1),
+				QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+				QueueLimit = 0
+			}
+		)
+	);
+
+	options.OnRejected = async (context, ct) =>
+	{
+		context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+		context.HttpContext.Response.Headers.RetryAfter = "60";
+		await context.HttpContext.Response.WriteAsync("Too Many Requests", ct);
+	};
+});
+
 builder.Services.AddScoped<IDbConnection>(sp =>
 	new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -49,6 +74,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 
 app.MapUserEndpoints();
 
