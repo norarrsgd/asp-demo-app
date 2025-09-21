@@ -1,4 +1,4 @@
-namespace Api.TaskManager.Models;
+namespace Common;
 
 public record JwtSettings
 {

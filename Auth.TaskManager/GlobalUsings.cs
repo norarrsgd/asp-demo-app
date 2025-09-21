@@ -12,3 +12,4 @@ global using Api.TaskManager.Interface;
 global using Api.TaskManager.Models;
 global using Api.TaskManager.Services;
 global using Api.TaskManager.Endpoints;
+global using Common;
