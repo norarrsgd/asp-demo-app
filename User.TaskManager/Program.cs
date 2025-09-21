@@ -1,3 +1,6 @@
+using Repository.User;
+using Repository.User.Interface;
+
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 JwtSettings? jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
@@ -45,7 +48,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 string environment = builder.Environment.EnvironmentName;
-builder.Services.AddScoped<IDbConnection>(sp =>
+builder.Services.AddScoped<IDbConnection>(_ =>
 	new NpgsqlConnection(builder.Configuration.GetConnectionString(environment)));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();

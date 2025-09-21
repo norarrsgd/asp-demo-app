@@ -1,4 +1,4 @@
-﻿namespace Common;
+﻿namespace Models;
 
 public abstract record BaseEntity
 {

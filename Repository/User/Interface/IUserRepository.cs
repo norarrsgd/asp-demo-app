@@ -1,6 +1,6 @@
-using User.TaskManager.Models;
+using Models.User;
 
-namespace User.TaskManager.Repository.Interface;
+namespace Repository.User.Interface;
 
 public interface IUserRepository
 {

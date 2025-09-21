@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using User.TaskManager.Models;
+using Models.User;
 
 namespace User.TaskManager.Endpoints;
 

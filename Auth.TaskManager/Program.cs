@@ -1,4 +1,8 @@
+using System.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Npgsql;
+using Repository.User;
+using Repository.User.Interface;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -10,28 +14,33 @@ builder.Services.Configure<ClientCredentialsSettings>(builder.Configuration.GetS
 JwtSettings? jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 if (jwtSettings != null)
 {
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new()
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtSettings.Issuer,
-                ValidAudience = jwtSettings.Audience,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
-                ClockSkew = TimeSpan.Zero
-            };
-        });
+	builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+		.AddJwtBearer(options =>
+		{
+			options.TokenValidationParameters = new()
+			{
+				ValidateIssuer = true,
+				ValidateAudience = true,
+				ValidateLifetime = true,
+				ValidateIssuerSigningKey = true,
+				ValidIssuer = jwtSettings.Issuer,
+				ValidAudience = jwtSettings.Audience,
+				IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
+				ClockSkew = TimeSpan.Zero
+			};
+		});
 }
 
 // Configure Authorization
 builder.Services.AddAuthorization();
 
+string environment = builder.Environment.EnvironmentName;
+builder.Services.AddScoped<IDbConnection>(_ =>
+	new NpgsqlConnection(builder.Configuration.GetConnectionString(environment)));
+
 // Register authentication service
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 WebApplication app = builder.Build();
 

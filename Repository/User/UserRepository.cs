@@ -1,7 +1,9 @@
+using System.Data;
 using Dapper;
-using User.TaskManager.Models;
+using Models.User;
+using Repository.User.Interface;
 
-namespace User.TaskManager.Repository;
+namespace Repository.User;
 
 public class UserRepository(IDbConnection db) : IUserRepository
 {

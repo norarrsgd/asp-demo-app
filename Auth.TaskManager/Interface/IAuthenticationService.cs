@@ -2,5 +2,5 @@ namespace Api.TaskManager.Interface;
 
 public interface IAuthenticationService
 {
-	TokenResponse? Authenticate(TokenRequest request);
+	Task<TokenResponse?> Authenticate(TokenRequest request);
 }

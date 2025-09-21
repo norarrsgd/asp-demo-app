@@ -1,4 +1,4 @@
-namespace User.TaskManager.Models;
+namespace Models.User;
 
 public record UserDto
 {

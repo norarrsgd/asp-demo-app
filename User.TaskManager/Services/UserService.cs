@@ -1,4 +1,5 @@
-using User.TaskManager.Models;
+using Models.User;
+using Repository.User.Interface;
 
 namespace User.TaskManager.Services;
 
@@ -38,13 +39,10 @@ public class UserService(IUserRepository repo) : IUserService
 				};
 
 			string userAccountId = Guid.CreateVersion7().ToString();
-			string salt = string.Join(string.Empty, user.Username.Reverse());
-			string password = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user.Password}{salt}"));
-
 			await repo.CreateAccountAsync(user with
 			{
 				Id = userAccountId,
-				Password = password
+				Password = user.HashedPassword ?? user.Password
 			});
 
 			string profileId = Guid.CreateVersion7().ToString();
@@ -90,19 +88,10 @@ public class UserService(IUserRepository repo) : IUserService
 					Message = "User not found"
 				};
 
-			string newPassword;
-			if (!string.IsNullOrWhiteSpace(user.Password))
-			{
-				string salt = string.Join(string.Empty, user.Username.Reverse());
-				newPassword = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user.Password}{salt}"));
-			}
-			else
-				newPassword = existingUser.Password;
-
 			user = user with
 			{
 				Id = existingUser.Id,
-				Password = newPassword
+				Password = user.HashedPassword ?? existingUser.HashedPassword ?? existingUser.Password
 			};
 
 			await repo.UpdateUserAsync(user);

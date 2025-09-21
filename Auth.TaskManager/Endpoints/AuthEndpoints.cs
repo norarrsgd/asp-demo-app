@@ -12,7 +12,7 @@ public static class AuthEndpoints
 			.RequireAuthorization();
 	}
 
-	private static IResult GetToken(TokenRequest request, IAuthenticationService authenticationService)
+	private static async Task<IResult> GetToken(TokenRequest request, IAuthenticationService authenticationService)
 	{
 		if (string.IsNullOrWhiteSpace(request.ClientId) || string.IsNullOrWhiteSpace(request.ClientSecret))
 			return Results.BadRequest(new
@@ -21,7 +21,7 @@ public static class AuthEndpoints
 				error_description = "Client ID and Client Secret are required"
 			});
 
-		TokenResponse? tokenResponse = authenticationService.Authenticate(request);
+		TokenResponse? tokenResponse = await authenticationService.Authenticate(request);
 
 		return tokenResponse == null ? Results.Unauthorized() : Results.Ok(tokenResponse);
 	}

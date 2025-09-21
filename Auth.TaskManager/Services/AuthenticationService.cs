@@ -1,15 +1,18 @@
+using Models.User;
+using Repository.User.Interface;
+
 namespace Api.TaskManager.Services;
 
-public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<ClientCredentialsSettings> clientSettings) : IAuthenticationService
+public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<ClientCredentialsSettings> clientSettings, IUserRepository userRepo) : IAuthenticationService
 {
 	private readonly JwtSettings _jwtSettings = jwtSettings.Value;
 	private readonly ClientCredentialsSettings _clientSettings = clientSettings.Value;
 
-	TokenResponse? IAuthenticationService.Authenticate(TokenRequest request)
+	async Task<TokenResponse?> IAuthenticationService.Authenticate(TokenRequest request)
 		=> request.GrantType switch
 		{
 			Constants.GrantTypes.ClientCredentials => _AuthenticateClientCredentials(request),
-			Constants.GrantTypes.Password => _AuthenticateUserCredentials(request),
+			Constants.GrantTypes.Password => await _AuthenticateUserCredentials(request),
 			Constants.GrantTypes.RefreshToken => _AuthenticateRefreshToken(request),
 			_ => null
 		};
@@ -33,7 +36,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		};
 	}
 
-	private TokenResponse? _AuthenticateUserCredentials(TokenRequest request)
+	private async Task<TokenResponse?> _AuthenticateUserCredentials(TokenRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			return null;
@@ -42,7 +45,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		if (clientCredential == null)
 			return null;
 
-		UserCredential? userCredential = _ValidateUserCredentials(request.Username, request.Password);
+		UserCredential? userCredential = await _ValidateUserCredentials(request.Username, request.Password);
 		if (userCredential == null)
 			return null;
 
@@ -199,12 +202,29 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 	private ClientCredential? _ValidateClientCredentials(string clientId, string clientSecret)
 		=> _clientSettings.ValidClients.FirstOrDefault(c => c.ClientId == clientId && c.ClientSecret == clientSecret);
 
-	private UserCredential? _ValidateUserCredentials(string username, string password)
+	private async Task<UserCredential?> _ValidateUserCredentials(string username, string password)
 	{
-		// TODO: Implement checking a persistent user store with hashed passwords
-		Console.WriteLine($"Username: {username}, Password: {password}");
-		
-		return null;
+		UserAccount? userAccount = await userRepo.GetUserByUsernameAsync(username);
+		if (userAccount == null)
+			return null;
+
+		string salt = string.Join(string.Empty, username.Reverse());
+		string hashedPassword = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{password}{salt}"));
+
+		if (!(userAccount.Password).Equals(hashedPassword))
+			return null;
+
+		UserProfile? profile = await userRepo.GetProfileByUserIdAsync(userAccount.Id);
+		if (profile == null)
+			return null;
+
+		return new()
+		{
+			UserId = userAccount.Id,
+			Username = userAccount.Username,
+			Email = profile.Email,
+			Roles = []
+		};
 	}
 
 	private ClaimsPrincipal? _ValidateRefreshToken(string refreshToken)
@@ -227,7 +247,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 			};
 
 			ClaimsPrincipal principal = tokenHandler.ValidateToken(refreshToken, validationParameters, out SecurityToken validatedToken);
-			
+
 			// Check if still valid
 			if (validatedToken.ValidTo < DateTime.UtcNow)
 				return null;

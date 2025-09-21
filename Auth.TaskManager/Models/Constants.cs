@@ -1,6 +1,6 @@
 namespace Api.TaskManager.Models;
 
-public class Constants
+public struct Constants
 {
 	public const string AuthType = "Bearer";
 	
