@@ -8,8 +8,8 @@ public class UserRepository(IDbConnection db) : IUserRepository
 	async Task IUserRepository.CreateAccountAsync(UserAccount user)
 	{
 		const string sql = """
-		                   	INSERT INTO UserAccounts (username, password, created)
-		                   	VALUES (@Username, @Password, CURRENT_TIMESTAMP);
+		                   	INSERT INTO UserAccounts (id, username, password, created)
+		                   	VALUES (@Id, @Username, @Password, CURRENT_TIMESTAMP);
 		                   """;
 		await db.ExecuteAsync(sql, user);
 	}
@@ -17,7 +17,7 @@ public class UserRepository(IDbConnection db) : IUserRepository
 	async Task<UserAccount?> IUserRepository.GetUserByUsernameAsync(string username)
 	{
 		const string sql = "SELECT * FROM UserAccounts WHERE username = @Username;";
-		return await db.QuerySingleOrDefaultAsync<UserAccount>(sql, new { Email = username });
+		return await db.QuerySingleOrDefaultAsync<UserAccount>(sql, new { Username = username });
 	}
 
 	async Task IUserRepository.UpdateUserAsync(UserAccount user)
@@ -45,8 +45,8 @@ public class UserRepository(IDbConnection db) : IUserRepository
 	async Task IUserRepository.CreateProfileAsync(UserProfile profile)
 	{
 		const string sql = """
-		                   	INSERT INTO UserProfiles (user_account_id, email, firstName, lastName, created)
-		                   	VALUES (@UserAccountId, @Email, @FirstName, @LastName, CURRENT_TIMESTAMP);
+		                   	INSERT INTO UserProfiles (id, user_account_id, email, firstName, lastName, created)
+		                   	VALUES (@Id, @UserAccountId, @Email, @FirstName, @LastName, CURRENT_TIMESTAMP);
 		                   """;
 		await db.ExecuteAsync(sql, profile);
 	}

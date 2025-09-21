@@ -20,8 +20,6 @@ if (jwtSettings != null)
 		});
 }
 
-builder.Services.AddOpenApi();
-
 // Rate limiting: per-client IP fixed window (100 requests / 1 minute)
 builder.Services.AddRateLimiter(options =>
 {
@@ -46,19 +44,14 @@ builder.Services.AddRateLimiter(options =>
 	};
 });
 
+string environment = builder.Environment.EnvironmentName;
 builder.Services.AddScoped<IDbConnection>(sp =>
-	new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
+	new NpgsqlConnection(builder.Configuration.GetConnectionString(environment)));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 
 WebApplication app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-	app.MapOpenApi();
-}
 
 app.UseHttpsRedirection();
 app.UseRateLimiter();

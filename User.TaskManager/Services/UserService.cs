@@ -39,7 +39,7 @@ public class UserService(IUserRepository repo) : IUserService
 
 			string userAccountId = Guid.CreateVersion7().ToString();
 			string salt = string.Join(string.Empty, user.Username.Reverse());
-			string password = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{user.Password}{salt}"));
+			string password = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user.Password}{salt}"));
 
 			await repo.CreateAccountAsync(user with
 			{
@@ -94,7 +94,7 @@ public class UserService(IUserRepository repo) : IUserService
 			if (!string.IsNullOrWhiteSpace(user.Password))
 			{
 				string salt = string.Join(string.Empty, user.Username.Reverse());
-				newPassword = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{user.Password}{salt}"));
+				newPassword = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user.Password}{salt}"));
 			}
 			else
 				newPassword = existingUser.Password;

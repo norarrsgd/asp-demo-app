@@ -1,6 +1,54 @@
-@User.TaskManager_HostAddress = http://localhost:5004
+@User_TaskManager_HostAddress = http://localhost:5004
 
-GET {{User.TaskManager_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create User Account (Anonymous - No Auth Required)
+POST {{User_TaskManager_HostAddress}}/api/user
+Content-Type: application/json
 
-###
+{
+  "username": "johndoe",
+  "password": "SecurePassword123!",
+  "email": "john.doe@example.com",
+  "firstName": "John",
+  "lastName": "Doe"
+}
+
+### Update User Account (Requires Authorization)
+# @name updateUser
+PUT {{User_TaskManager_HostAddress}}/api/user/user-id-123
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "username": "johnsmith",
+  "password": "NewSecurePassword456!"
+}
+
+### Get User by Username (Requires Authorization)
+# @name getUserByUsername
+GET {{User_TaskManager_HostAddress}}/api/user/johndoe
+Authorization: Bearer {{authToken}}
+
+### Update User Profile (Requires Authorization)
+# @name updateUserProfile
+PUT {{User_TaskManager_HostAddress}}/api/user/profile
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "id": "profile-id-123",
+  "userAccountId": "user-id-123",
+  "email": "john.updated@example.com",
+  "firstName": "Jonathan",
+  "lastName": "Smith"
+}
+
+### Get User Profile by User ID (Requires Authorization)
+# @name getUserProfile
+GET {{User_TaskManager_HostAddress}}/api/user/profile/user-id-123
+Authorization: Bearer {{authToken}}
+
+### Variables for testing
+# Replace these with actual values when testing
+@authToken = your-jwt-token-here
+@userId = actual-user-id-here
+@profileId = actual-profile-id-here
