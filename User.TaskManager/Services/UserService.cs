@@ -1,7 +1,4 @@
-using Common;
 using User.TaskManager.Models;
-using User.TaskManager.Repository.Interface;
-using User.TaskManager.Services.Interface;
 
 namespace User.TaskManager.Services;
 

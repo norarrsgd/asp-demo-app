@@ -1,7 +1,5 @@
-using System.Data;
 using Dapper;
 using User.TaskManager.Models;
-using User.TaskManager.Repository.Interface;
 
 namespace User.TaskManager.Repository;
 

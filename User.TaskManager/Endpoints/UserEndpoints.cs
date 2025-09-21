@@ -1,7 +1,5 @@
-using Common;
 using Microsoft.AspNetCore.Mvc;
 using User.TaskManager.Models;
-using User.TaskManager.Services.Interface;
 
 namespace User.TaskManager.Endpoints;
 

@@ -1,16 +1,3 @@
-using System.Data;
-using System.Text;
-using System.Threading.RateLimiting;
-using Common;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Npgsql;
-using User.TaskManager.Endpoints;
-using User.TaskManager.Repository;
-using User.TaskManager.Repository.Interface;
-using User.TaskManager.Services;
-using User.TaskManager.Services.Interface;
-
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 JwtSettings? jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();

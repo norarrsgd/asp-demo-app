@@ -1,5 +1,3 @@
-using Common;
-
 namespace User.TaskManager.Models;
 
 public record UserProfile : BaseEntity
