@@ -1,6 +1,6 @@
 using Auth.Api.Models;
 
-namespace Auth.Api.Interface;
+namespace Auth.Api.Services.Interface;
 
 public interface IAuthenticationService
 {

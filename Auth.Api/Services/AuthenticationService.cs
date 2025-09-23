@@ -1,6 +1,6 @@
 using System.Net;
-using Auth.Api.Interface;
 using Auth.Api.Models;
+using Auth.Api.Services.Interface;
 using Models.User;
 using Repository.User.Interface;
 

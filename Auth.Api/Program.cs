@@ -1,8 +1,8 @@
 using System.Data;
 using Auth.Api.Endpoints;
-using Auth.Api.Interface;
 using Auth.Api.Models;
 using Auth.Api.Services;
+using Auth.Api.Services.Interface;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Npgsql;
 using Repository.User;

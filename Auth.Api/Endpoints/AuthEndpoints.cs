@@ -1,5 +1,5 @@
-using Auth.Api.Interface;
 using Auth.Api.Models;
+using Auth.Api.Services.Interface;
 
 namespace Auth.Api.Endpoints;
 
