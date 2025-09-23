@@ -18,18 +18,13 @@ public static class UserEndpoints
 			.Produces<ServiceResponse<UserAccount>>()
 			.RequireAuthorization();
 
-		endpoints.MapGet("api/user/{username}", GetUserByUsernameAsync)
-			.WithName(nameof(GetUserByUsernameAsync))
-			.Produces<ServiceResponse<UserAccount>>()
-			.RequireAuthorization();
-
-		endpoints.MapPut("api/user/profile", UpdateUserProfileAsync)
+		endpoints.MapPut("api/user/{userId}/profile", UpdateUserProfileAsync)
 			.WithName(nameof(UpdateUserProfileAsync))
 			.Produces<ServiceResponse<UserProfile>>()
 			.RequireAuthorization();
 
-		endpoints.MapGet("api/user/profile/{userId}", GetUserProfileByUserIdAsync)
-			.WithName(nameof(GetUserProfileByUserIdAsync))
+		endpoints.MapGet("api/user/{userId}", GetUserByIdAsync)
+			.WithName(nameof(GetUserByIdAsync))
 			.Produces<ServiceResponse<UserProfile>>()
 			.RequireAuthorization();
 	}
@@ -40,46 +35,47 @@ public static class UserEndpoints
 			user: new()
 			{
 				Username = userDto.Username,
-				Password = userDto.Password
+				Password = userDto.Password ?? string.Empty
 			},
 			profile: new()
 			{
-				FirstName = userDto.FirstName,
-				LastName = userDto.LastName,
-				Email = userDto.Email
+				FirstName = userDto.FirstName ?? string.Empty,
+				LastName = userDto.LastName ?? string.Empty,
+				Email = userDto.Email ?? string.Empty
 			});
 
 		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 
-	private static async Task<IResult> UpdateUserAsync(IUserService userService, string userId, [FromBody] UserDto userDto)
+	private static async Task<IResult> UpdateUserAsync(IUserService userService, [FromRoute] string userId, [FromBody] UserDto userDto)
 	{
 		ServiceResponse<UserAccount> response = await userService.UpdateAccountAsync(
 			user: new()
 			{
 				Id = userId,
 				Username = userDto.Username,
-				Password = userDto.Password
+				Password = userDto.Password ?? string.Empty
 			});
 
 		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 
-	private static async Task<IResult> GetUserByUsernameAsync(IUserService userService, string username)
+	private static async Task<IResult> UpdateUserProfileAsync(IUserService userService, [FromRoute] string userId, [FromBody] UserDto userDto)
 	{
-		ServiceResponse<UserAccount> response = await userService.GetAccountByUsernameAsync(username);
+		ServiceResponse<UserProfile> response = await userService.UpdateProfileAsync(
+			profile: new()
+			{
+				UserAccountId = userId,
+				Email = userDto.Email ?? string.Empty,
+				FirstName = userDto.FirstName ?? string.Empty,
+				LastName = userDto.LastName ?? string.Empty
+			});
 		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 
-	private static async Task<IResult> UpdateUserProfileAsync(IUserService userService, [FromBody] UserProfile profile)
+	private static async Task<IResult> GetUserByIdAsync(IUserService userService, string userId)
 	{
-		ServiceResponse<UserProfile> response = await userService.UpdateProfileAsync(profile);
-		return Results.Json(response.Data, statusCode: (int)response.Http);
-	}
-
-	private static async Task<IResult> GetUserProfileByUserIdAsync(IUserService userService, string userId)
-	{
-		ServiceResponse<UserProfile> response = await userService.GetProfileByUserIdAsync(userId);
+		ServiceResponse<UserDto> response = await userService.GetUserByIdAsync(userId);
 		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 }

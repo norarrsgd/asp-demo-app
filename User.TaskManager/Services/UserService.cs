@@ -87,7 +87,7 @@ public class UserService(IUserRepository repo) : IUserService
 					Http = HttpStatusCode.NotFound,
 					Message = "User not found"
 				};
-			
+
 			UserAccount? duplicateUser = await repo.GetUserByUsernameAsync(user.Username);
 			if (duplicateUser is not null && duplicateUser.Id != user.Id)
 				return new()
@@ -108,41 +108,6 @@ public class UserService(IUserRepository repo) : IUserService
 			{
 				Message = "Account updated successfully",
 				Data = user
-			};
-		}
-		catch (Exception ex)
-		{
-			return new()
-			{
-				Http = HttpStatusCode.InternalServerError,
-				Message = ex.Message
-			};
-		}
-	}
-
-	async Task<ServiceResponse<UserAccount>> IUserService.GetAccountByUsernameAsync(string username)
-	{
-		try
-		{
-			if (string.IsNullOrWhiteSpace(username))
-				return new()
-				{
-					Http = HttpStatusCode.BadRequest,
-					Message = "Username is required"
-				};
-
-			UserAccount? existingUser = await repo.GetUserByUsernameAsync(username);
-			if (existingUser is null)
-				return new()
-				{
-					Http = HttpStatusCode.NotFound,
-					Message = "User not found"
-				};
-
-			return new()
-			{
-				Message = "Account retrieved successfully",
-				Data = existingUser
 			};
 		}
 		catch (Exception ex)
@@ -197,29 +162,39 @@ public class UserService(IUserRepository repo) : IUserService
 		}
 	}
 
-	async Task<ServiceResponse<UserProfile>> IUserService.GetProfileByUserIdAsync(string userId)
+	async Task<ServiceResponse<UserDto>> IUserService.GetUserByIdAsync(string id)
 	{
 		try
 		{
-			if (string.IsNullOrWhiteSpace(userId))
+			if (string.IsNullOrWhiteSpace(id))
 				return new()
 				{
 					Http = HttpStatusCode.BadRequest,
-					Message = "UserId is required"
+					Message = "Id is required"
 				};
 
-			UserProfile? existingProfile = await repo.GetProfileByUserIdAsync(userId);
-			if (existingProfile is null)
+			UserAccount? existingUser = await repo.GetUserByIdAsync(id);
+			if (existingUser is null)
 				return new()
 				{
 					Http = HttpStatusCode.NotFound,
-					Message = "Profile not found"
+					Message = "User not found"
 				};
+
+			UserProfile? existingProfile = await repo.GetProfileByUserIdAsync(id);
 
 			return new()
 			{
-				Message = "Profile retrieved successfully",
-				Data = existingProfile
+				Message = "User retrieved successfully",
+				Data = new()
+				{
+					UserId = existingUser.Id,
+					Username = existingUser.Username,
+					ProfileId = existingProfile?.Id,
+					FirstName = existingProfile?.FirstName,
+					LastName = existingProfile?.LastName,
+					Email = existingProfile?.Email
+				}
 			};
 		}
 		catch (Exception ex)

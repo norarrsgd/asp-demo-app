@@ -14,7 +14,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		{
 			Constants.GrantTypes.ClientCredentials => _AuthenticateClientCredentials(request),
 			Constants.GrantTypes.Password => await _AuthenticateUserCredentials(request),
-			Constants.GrantTypes.RefreshToken => _AuthenticateRefreshToken(request),
+			Constants.GrantTypes.RefreshToken => await _AuthenticateRefreshToken(request),
 			_ => new() { Http = HttpStatusCode.BadRequest }
 		};
 
@@ -69,7 +69,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		};
 	}
 
-	private ServiceResponse<TokenResponse?> _AuthenticateRefreshToken(TokenRequest request)
+	private async Task<ServiceResponse<TokenResponse?>> _AuthenticateRefreshToken(TokenRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(request.RefreshToken))
 			return new() { Http = HttpStatusCode.BadRequest };
@@ -96,13 +96,20 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 		UserCredential? userCredential = null;
 		if (!string.IsNullOrWhiteSpace(userIdClaim))
 		{
-			// TODO: For user tokens, we'd typically look up the user from the database. For now, we'll reconstruct from claims.
+			UserAccount? userAccount = await userRepo.GetUserByIdAsync(userIdClaim);
+			if (userAccount == null)
+				return new() { Http = HttpStatusCode.Unauthorized };
+
+			UserProfile? userProfile = await userRepo.GetProfileByUserIdAsync(userAccount.Id);
+			if (userProfile == null)
+				return new() { Http = HttpStatusCode.Unauthorized };
+
 			userCredential = new()
 			{
-				UserId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty,
-				Username = principal.FindFirst(ClaimTypes.Name)?.Value ?? string.Empty,
-				Email = principal.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty,
-				Roles = [.. principal.FindAll(ClaimTypes.Role).Select(c => c.Value)]
+				UserId = userAccount.Id,
+				Username = userAccount.Username,
+				Email = userProfile.Email,
+				Roles = [] // Notes: Add roles if applicable
 			};
 		}
 
@@ -210,7 +217,12 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 	}
 
 	private ClientCredential? _ValidateClientCredentials(string clientId, string clientSecret)
-		=> _clientSettings.ValidClients.FirstOrDefault(c => c.ClientId == clientId && c.ClientSecret == clientSecret);
+	{
+		if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
+			return null;
+
+		return _clientSettings.ValidClients.FirstOrDefault(c => c.ClientId == clientId && c.ClientSecret == clientSecret);
+	}
 
 	private async Task<UserCredential?> _ValidateUserCredentials(string username, string password)
 	{
@@ -233,7 +245,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 			UserId = userAccount.Id,
 			Username = userAccount.Username,
 			Email = profile.Email,
-			Roles = []
+			Roles = [] // Notes: Add roles if applicable
 		};
 	}
 
