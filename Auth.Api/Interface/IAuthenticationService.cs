@@ -1,4 +1,6 @@
-namespace Api.TaskManager.Interface;
+using Auth.Api.Models;
+
+namespace Auth.Api.Interface;
 
 public interface IAuthenticationService
 {

@@ -1,8 +1,9 @@
 using System.Net;
 using Models.User;
 using Repository.User.Interface;
+using User.Api.Services.Interface;
 
-namespace User.TaskManager.Services;
+namespace User.Api.Services;
 
 public class UserService(IUserRepository repo) : IUserService
 {

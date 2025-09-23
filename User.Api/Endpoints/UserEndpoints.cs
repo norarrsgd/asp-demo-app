@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Models.User;
+using User.Api.Services.Interface;
 
-namespace User.TaskManager.Endpoints;
+namespace User.Api.Endpoints;
 
 public static class UserEndpoints
 {

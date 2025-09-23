@@ -23,33 +23,27 @@ Authorization: Bearer {{authToken}}
   "password": "NewSecurePassword456!"
 }
 
-### Get User by Username (Requires Authorization)
-# @name getUserByUsername
-GET {{User_TaskManager_HostAddress}}/api/user/{{username}}
-Authorization: Bearer {{authToken}}
-
 ### Update User Profile (Requires Authorization)
 # @name updateUserProfile
-PUT {{User_TaskManager_HostAddress}}/api/user/profile
+PUT {{User_TaskManager_HostAddress}}/api/user/{{userId}}/profile
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "id": "{{profileId}}",
-  "userAccountId": "{{userId}}",
   "email": "john.updated@example.com",
   "firstName": "Jonathan",
   "lastName": "Smith"
 }
 
-### Get User Profile by User ID (Requires Authorization)
-# @name getUserProfile
-GET {{User_TaskManager_HostAddress}}/api/user/profile/{{userId}}
+### Get User by User ID (Requires Authorization)
+# @name getUserById
+GET {{User_TaskManager_HostAddress}}/api/user/{{userId}}
 Authorization: Bearer {{authToken}}
+
 
 ### Variables for testing
 # Replace these with actual values when testing
 @authToken = your-access-token-here
 @userId = your-user-id-here
-@username = your-username-here
 @profileId = your-profile-id-here
+@username = your-username-here

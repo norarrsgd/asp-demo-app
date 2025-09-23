@@ -1,4 +1,4 @@
-namespace Api.TaskManager.Models;
+namespace Auth.Api.Models;
 
 public class ClientCredentialsSettings
 {

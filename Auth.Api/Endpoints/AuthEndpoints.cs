@@ -1,4 +1,7 @@
-namespace Api.TaskManager.Endpoints;
+using Auth.Api.Interface;
+using Auth.Api.Models;
+
+namespace Auth.Api.Endpoints;
 
 public static class AuthEndpoints
 {

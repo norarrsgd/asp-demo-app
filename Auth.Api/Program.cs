@@ -1,8 +1,20 @@
+using System.Data;
+using Auth.Api.Endpoints;
+using Auth.Api.Interface;
+using Auth.Api.Models;
+using Auth.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Npgsql;
 using Repository.User;
 using Repository.User.Interface;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+// Configure authentication settings
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+builder.Services.Configure<ClientCredentialsSettings>(builder.Configuration.GetSection("ClientCredentials"));
+
+// Configure JWT Authentication
 JwtSettings? jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 if (jwtSettings != null)
 {
@@ -23,48 +35,25 @@ if (jwtSettings != null)
 		});
 }
 
+// Configure Authorization
 builder.Services.AddAuthorization();
-
-// Rate limiting: per-client IP fixed window (100 requests / 1 minute)
-builder.Services.AddRateLimiter(options =>
-{
-	options.AddPolicy("PerIp100PerMinute", httpContext =>
-		RateLimitPartition.GetFixedWindowLimiter(
-			httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-			_ => new()
-			{
-				PermitLimit = 100,
-				Window = TimeSpan.FromMinutes(1),
-				QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-				QueueLimit = 0
-			}
-		)
-	);
-
-	options.OnRejected = async (context, ct) =>
-	{
-		context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-		context.HttpContext.Response.Headers.RetryAfter = "60";
-		await context.HttpContext.Response.WriteAsync("Too Many Requests", ct);
-	};
-});
 
 string environment = builder.Environment.EnvironmentName;
 builder.Services.AddScoped<IDbConnection>(_ =>
 	new NpgsqlConnection(builder.Configuration.GetConnectionString(environment)));
 
+// Register authentication service
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IUserService, UserService>();
 
 WebApplication app = builder.Build();
 
 app.UseHttpsRedirection();
-app.UseRateLimiter();
 
 // Use Authentication and Authorization middleware
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapUserEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();

@@ -1,6 +1,6 @@
 using Models.User;
 
-namespace User.TaskManager.Services.Interface;
+namespace User.Api.Services.Interface;
 
 public interface IUserService
 {

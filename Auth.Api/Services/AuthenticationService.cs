@@ -1,8 +1,10 @@
 using System.Net;
+using Auth.Api.Interface;
+using Auth.Api.Models;
 using Models.User;
 using Repository.User.Interface;
 
-namespace Api.TaskManager.Services;
+namespace Auth.Api.Services;
 
 public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<ClientCredentialsSettings> clientSettings, IUserRepository userRepo) : IAuthenticationService
 {
