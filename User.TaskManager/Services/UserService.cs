@@ -1,3 +1,4 @@
+using System.Net;
 using Models.User;
 using Repository.User.Interface;
 
@@ -12,21 +13,21 @@ public class UserService(IUserRepository repo) : IUserService
 			if (string.IsNullOrWhiteSpace(user.Username) || string.IsNullOrWhiteSpace(user.Password))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "Username and password are required"
 				};
 
 			if (string.IsNullOrWhiteSpace(profile.Email))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "Email is required"
 				};
 
 			if (string.IsNullOrWhiteSpace(profile.FirstName) || string.IsNullOrWhiteSpace(profile.LastName))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "First name and last name are required"
 				};
 
@@ -34,7 +35,7 @@ public class UserService(IUserRepository repo) : IUserService
 			if (existingUser is not null)
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.Conflict,
 					Message = "Username already exists"
 				};
 
@@ -54,7 +55,6 @@ public class UserService(IUserRepository repo) : IUserService
 
 			return new()
 			{
-				Success = true,
 				Message = "Account created successfully",
 				Data = userAccountId
 			};
@@ -63,7 +63,7 @@ public class UserService(IUserRepository repo) : IUserService
 		{
 			return new()
 			{
-				Success = false,
+				Http = HttpStatusCode.InternalServerError,
 				Message = ex.Message
 			};
 		}
@@ -76,29 +76,36 @@ public class UserService(IUserRepository repo) : IUserService
 			if (string.IsNullOrWhiteSpace(user.Username))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "Username is required"
 				};
 
-			UserAccount? existingUser = await repo.GetUserByUsernameAsync(user.Username);
+			UserAccount? existingUser = await repo.GetUserByIdAsync(user.Id);
 			if (existingUser is null)
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.NotFound,
 					Message = "User not found"
+				};
+			
+			UserAccount? duplicateUser = await repo.GetUserByUsernameAsync(user.Username);
+			if (duplicateUser is not null && duplicateUser.Id != user.Id)
+				return new()
+				{
+					Http = HttpStatusCode.Conflict,
+					Message = "Username already exists"
 				};
 
 			user = user with
 			{
 				Id = existingUser.Id,
-				Password = user.HashedPassword ?? existingUser.HashedPassword ?? existingUser.Password
+				Password = user.HashedPassword ?? existingUser.Password
 			};
 
 			await repo.UpdateUserAsync(user);
 
 			return new()
 			{
-				Success = true,
 				Message = "Account updated successfully",
 				Data = user
 			};
@@ -107,7 +114,7 @@ public class UserService(IUserRepository repo) : IUserService
 		{
 			return new()
 			{
-				Success = false,
+				Http = HttpStatusCode.InternalServerError,
 				Message = ex.Message
 			};
 		}
@@ -120,7 +127,7 @@ public class UserService(IUserRepository repo) : IUserService
 			if (string.IsNullOrWhiteSpace(username))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "Username is required"
 				};
 
@@ -128,13 +135,12 @@ public class UserService(IUserRepository repo) : IUserService
 			if (existingUser is null)
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.NotFound,
 					Message = "User not found"
 				};
 
 			return new()
 			{
-				Success = true,
 				Message = "Account retrieved successfully",
 				Data = existingUser
 			};
@@ -143,7 +149,7 @@ public class UserService(IUserRepository repo) : IUserService
 		{
 			return new()
 			{
-				Success = false,
+				Http = HttpStatusCode.InternalServerError,
 				Message = ex.Message
 			};
 		}
@@ -156,7 +162,7 @@ public class UserService(IUserRepository repo) : IUserService
 			if (string.IsNullOrWhiteSpace(profile.UserAccountId))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "UserAccountId is required"
 				};
 
@@ -164,7 +170,7 @@ public class UserService(IUserRepository repo) : IUserService
 			if (existingProfile is null)
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.NotFound,
 					Message = "Profile not found"
 				};
 
@@ -177,7 +183,6 @@ public class UserService(IUserRepository repo) : IUserService
 
 			return new()
 			{
-				Success = true,
 				Message = "Profile updated successfully",
 				Data = profile
 			};
@@ -186,7 +191,7 @@ public class UserService(IUserRepository repo) : IUserService
 		{
 			return new()
 			{
-				Success = false,
+				Http = HttpStatusCode.InternalServerError,
 				Message = ex.Message
 			};
 		}
@@ -199,7 +204,7 @@ public class UserService(IUserRepository repo) : IUserService
 			if (string.IsNullOrWhiteSpace(userId))
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.BadRequest,
 					Message = "UserId is required"
 				};
 
@@ -207,13 +212,12 @@ public class UserService(IUserRepository repo) : IUserService
 			if (existingProfile is null)
 				return new()
 				{
-					Success = false,
+					Http = HttpStatusCode.NotFound,
 					Message = "Profile not found"
 				};
 
 			return new()
 			{
-				Success = true,
 				Message = "Profile retrieved successfully",
 				Data = existingProfile
 			};
@@ -222,7 +226,7 @@ public class UserService(IUserRepository repo) : IUserService
 		{
 			return new()
 			{
-				Success = false,
+				Http = HttpStatusCode.InternalServerError,
 				Message = ex.Message
 			};
 		}

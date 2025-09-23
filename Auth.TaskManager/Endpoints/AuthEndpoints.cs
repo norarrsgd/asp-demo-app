@@ -21,9 +21,8 @@ public static class AuthEndpoints
 				error_description = "Client ID and Client Secret are required"
 			});
 
-		TokenResponse? tokenResponse = await authenticationService.Authenticate(request);
-
-		return tokenResponse == null ? Results.Unauthorized() : Results.Ok(tokenResponse);
+		ServiceResponse<TokenResponse?>? response = await authenticationService.Authenticate(request);
+		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 
 	private static IResult ValidateToken(IAuthenticationService authenticationService)

@@ -1,3 +1,4 @@
+using System.Net;
 using Models.User;
 using Repository.User.Interface;
 
@@ -8,74 +9,80 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 	private readonly JwtSettings _jwtSettings = jwtSettings.Value;
 	private readonly ClientCredentialsSettings _clientSettings = clientSettings.Value;
 
-	async Task<TokenResponse?> IAuthenticationService.Authenticate(TokenRequest request)
+	async Task<ServiceResponse<TokenResponse?>> IAuthenticationService.Authenticate(TokenRequest request)
 		=> request.GrantType switch
 		{
 			Constants.GrantTypes.ClientCredentials => _AuthenticateClientCredentials(request),
 			Constants.GrantTypes.Password => await _AuthenticateUserCredentials(request),
 			Constants.GrantTypes.RefreshToken => _AuthenticateRefreshToken(request),
-			_ => null
+			_ => new() { Http = HttpStatusCode.BadRequest }
 		};
 
-	private TokenResponse? _AuthenticateClientCredentials(TokenRequest request)
+	private ServiceResponse<TokenResponse?> _AuthenticateClientCredentials(TokenRequest request)
 	{
 		ClientCredential? clientCredential = _ValidateClientCredentials(request.ClientId, request.ClientSecret);
 		if (clientCredential == null)
-			return null;
+			return new() { Http = HttpStatusCode.Unauthorized };
 
 		string token = _GenerateJwtToken(clientCredential.ClientId, null);
 		string refreshToken = _GenerateRefreshToken(clientCredential.ClientId, null);
 
 		return new()
 		{
-			AccessToken = token,
-			TokenType = Constants.AuthType,
-			ExpiresIn = _jwtSettings.ExpirationMinutes,
-			Scope = "api",
-			RefreshToken = refreshToken
+			Data = new()
+			{
+				AccessToken = token,
+				TokenType = Constants.AuthType,
+				ExpiresIn = _jwtSettings.ExpirationMinutes,
+				Scope = "api",
+				RefreshToken = refreshToken
+			}
 		};
 	}
 
-	private async Task<TokenResponse?> _AuthenticateUserCredentials(TokenRequest request)
+	private async Task<ServiceResponse<TokenResponse?>> _AuthenticateUserCredentials(TokenRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
-			return null;
+			return new() { Http = HttpStatusCode.BadRequest };
 
 		ClientCredential? clientCredential = _ValidateClientCredentials(request.ClientId, request.ClientSecret);
 		if (clientCredential == null)
-			return null;
+			return new() { Http = HttpStatusCode.Unauthorized };
 
 		UserCredential? userCredential = await _ValidateUserCredentials(request.Username, request.Password);
 		if (userCredential == null)
-			return null;
+			return new() { Http = HttpStatusCode.Unauthorized };
 
 		string token = _GenerateJwtToken(clientCredential.ClientId, userCredential);
 		string refreshToken = _GenerateRefreshToken(clientCredential.ClientId, userCredential);
 
 		return new()
 		{
-			AccessToken = token,
-			TokenType = Constants.AuthType,
-			ExpiresIn = _jwtSettings.ExpirationMinutes,
-			Scope = "api",
-			RefreshToken = refreshToken
+			Data = new()
+			{
+				AccessToken = token,
+				TokenType = Constants.AuthType,
+				ExpiresIn = _jwtSettings.ExpirationMinutes,
+				Scope = "api",
+				RefreshToken = refreshToken
+			}
 		};
 	}
 
-	private TokenResponse? _AuthenticateRefreshToken(TokenRequest request)
+	private ServiceResponse<TokenResponse?> _AuthenticateRefreshToken(TokenRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(request.RefreshToken))
-			return null;
+			return new() { Http = HttpStatusCode.BadRequest };
 
 		// Validate client credentials
 		ClientCredential? clientCredential = _ValidateClientCredentials(request.ClientId, request.ClientSecret);
 		if (clientCredential == null)
-			return null;
+			return new() { Http = HttpStatusCode.Unauthorized };
 
 		// Validate and extract claims from refresh token
 		ClaimsPrincipal? principal = _ValidateRefreshToken(request.RefreshToken);
 		if (principal == null)
-			return null;
+			return new() { Http = HttpStatusCode.Unauthorized };
 
 		// Extract user information from the refresh token claims
 		string? clientIdClaim = principal.FindFirst(Constants.Claims.ClientId)?.Value;
@@ -83,7 +90,7 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 
 		// Ensure the client ID matches
 		if (clientIdClaim != request.ClientId)
-			return null;
+			return new() { Http = HttpStatusCode.Unauthorized };
 
 		// Generate new tokens
 		UserCredential? userCredential = null;
@@ -104,11 +111,14 @@ public class AuthenticationService(IOptions<JwtSettings> jwtSettings, IOptions<C
 
 		return new()
 		{
-			AccessToken = newAccessToken,
-			TokenType = Constants.AuthType,
-			ExpiresIn = _jwtSettings.ExpirationMinutes,
-			Scope = "api",
-			RefreshToken = newRefreshToken
+			Data = new()
+			{
+				AccessToken = newAccessToken,
+				TokenType = Constants.AuthType,
+				ExpiresIn = _jwtSettings.ExpirationMinutes,
+				Scope = "api",
+				RefreshToken = newRefreshToken
+			}
 		};
 	}
 

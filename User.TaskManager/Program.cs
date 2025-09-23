@@ -23,6 +23,8 @@ if (jwtSettings != null)
 		});
 }
 
+builder.Services.AddAuthorization();
+
 // Rate limiting: per-client IP fixed window (100 requests / 1 minute)
 builder.Services.AddRateLimiter(options =>
 {
@@ -58,6 +60,10 @@ WebApplication app = builder.Build();
 
 app.UseHttpsRedirection();
 app.UseRateLimiter();
+
+// Use Authentication and Authorization middleware
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapUserEndpoints();
 

@@ -1,10 +1,14 @@
+using System.Net;
+using System.Text.Json.Serialization;
+
 namespace Common;
 
 public record ServiceResponse<T>
 {
-	public bool Success { get; init; }
-
-	public string Message { get; init; } = string.Empty;
+	public HttpStatusCode Http { get; init; } = HttpStatusCode.OK;
+	
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string? Message { get; init; }
 
 	public T? Data { get; init; }
 }

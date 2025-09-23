@@ -14,7 +14,7 @@ Content-Type: application/json
 
 ### Update User Account (Requires Authorization)
 # @name updateUser
-PUT {{User_TaskManager_HostAddress}}/api/user/user-id-123
+PUT {{User_TaskManager_HostAddress}}/api/user/{{userId}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
@@ -25,7 +25,7 @@ Authorization: Bearer {{authToken}}
 
 ### Get User by Username (Requires Authorization)
 # @name getUserByUsername
-GET {{User_TaskManager_HostAddress}}/api/user/johndoe
+GET {{User_TaskManager_HostAddress}}/api/user/{{username}}
 Authorization: Bearer {{authToken}}
 
 ### Update User Profile (Requires Authorization)
@@ -35,8 +35,8 @@ Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "id": "profile-id-123",
-  "userAccountId": "user-id-123",
+  "id": "{{profileId}}",
+  "userAccountId": "{{userId}}",
   "email": "john.updated@example.com",
   "firstName": "Jonathan",
   "lastName": "Smith"
@@ -44,11 +44,12 @@ Authorization: Bearer {{authToken}}
 
 ### Get User Profile by User ID (Requires Authorization)
 # @name getUserProfile
-GET {{User_TaskManager_HostAddress}}/api/user/profile/user-id-123
+GET {{User_TaskManager_HostAddress}}/api/user/profile/{{userId}}
 Authorization: Bearer {{authToken}}
 
 ### Variables for testing
 # Replace these with actual values when testing
-@authToken = your-jwt-token-here
-@userId = actual-user-id-here
-@profileId = actual-profile-id-here
+@authToken = your-access-token-here
+@userId = your-user-id-here
+@username = your-username-here
+@profileId = your-profile-id-here

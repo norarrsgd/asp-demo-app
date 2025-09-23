@@ -12,7 +12,7 @@ public static class UserEndpoints
 			.Produces<ServiceResponse<string>>()
 			.RequireRateLimiting("PerIp100PerMinute")
 			.AllowAnonymous();
-		
+
 		endpoints.MapPut("api/user/{userId}", UpdateUserAsync)
 			.WithName(nameof(UpdateUserAsync))
 			.Produces<ServiceResponse<UserAccount>>()
@@ -22,12 +22,12 @@ public static class UserEndpoints
 			.WithName(nameof(GetUserByUsernameAsync))
 			.Produces<ServiceResponse<UserAccount>>()
 			.RequireAuthorization();
-		
+
 		endpoints.MapPut("api/user/profile", UpdateUserProfileAsync)
 			.WithName(nameof(UpdateUserProfileAsync))
 			.Produces<ServiceResponse<UserProfile>>()
 			.RequireAuthorization();
-		
+
 		endpoints.MapGet("api/user/profile/{userId}", GetUserProfileByUserIdAsync)
 			.WithName(nameof(GetUserProfileByUserIdAsync))
 			.Produces<ServiceResponse<UserProfile>>()
@@ -49,7 +49,7 @@ public static class UserEndpoints
 				Email = userDto.Email
 			});
 
-		return !response.Success ? Results.BadRequest(response) : Results.Ok(response);
+		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 
 	private static async Task<IResult> UpdateUserAsync(IUserService userService, string userId, [FromBody] UserDto userDto)
@@ -62,27 +62,24 @@ public static class UserEndpoints
 				Password = userDto.Password
 			});
 
-		return !response.Success ? Results.BadRequest(response) : Results.Ok(response);
+		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
-	
+
 	private static async Task<IResult> GetUserByUsernameAsync(IUserService userService, string username)
 	{
 		ServiceResponse<UserAccount> response = await userService.GetAccountByUsernameAsync(username);
-
-		return !response.Success ? Results.BadRequest(response) : Results.Ok(response);
+		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
-	
+
 	private static async Task<IResult> UpdateUserProfileAsync(IUserService userService, [FromBody] UserProfile profile)
 	{
 		ServiceResponse<UserProfile> response = await userService.UpdateProfileAsync(profile);
-
-		return !response.Success ? Results.BadRequest(response) : Results.Ok(response);
+		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
-	
+
 	private static async Task<IResult> GetUserProfileByUserIdAsync(IUserService userService, string userId)
 	{
 		ServiceResponse<UserProfile> response = await userService.GetProfileByUserIdAsync(userId);
-
-		return !response.Success ? Results.BadRequest(response) : Results.Ok(response);
+		return Results.Json(response.Data, statusCode: (int)response.Http);
 	}
 }
