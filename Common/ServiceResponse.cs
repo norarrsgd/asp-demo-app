@@ -5,8 +5,8 @@ namespace Common;
 
 public record ServiceResponse<T>
 {
-	public HttpStatusCode Http { get; init; } = HttpStatusCode.OK;
-	
+	[JsonIgnore] public HttpStatusCode Http { get; init; } = HttpStatusCode.OK;
+
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Message { get; init; }
 

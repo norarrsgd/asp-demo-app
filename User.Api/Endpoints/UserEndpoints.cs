@@ -45,7 +45,7 @@ public static class UserEndpoints
 				Email = userDto.Email ?? string.Empty
 			});
 
-		return Results.Json(response.Data, statusCode: (int)response.Http);
+		return Results.Json(response, statusCode: (int)response.Http);
 	}
 
 	private static async Task<IResult> UpdateUserAsync(IUserService userService, [FromRoute] string userId, [FromBody] UserDto userDto)
@@ -71,12 +71,12 @@ public static class UserEndpoints
 				FirstName = userDto.FirstName ?? string.Empty,
 				LastName = userDto.LastName ?? string.Empty
 			});
-		return Results.Json(response.Data, statusCode: (int)response.Http);
+		return Results.Json(response, statusCode: (int)response.Http);
 	}
 
 	private static async Task<IResult> GetUserByIdAsync(IUserService userService, string userId)
 	{
 		ServiceResponse<UserDto> response = await userService.GetUserByIdAsync(userId);
-		return Results.Json(response.Data, statusCode: (int)response.Http);
+		return Results.Json(response, statusCode: (int)response.Http);
 	}
 }
