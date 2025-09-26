@@ -2,16 +2,15 @@
 
 <!--
 Sync Impact Report
-- Version change: template -> 1.0.0
-- Modified principles: filled and normalized principle names (see sections below)
-- Added sections: Additional Constraints; Development Workflow
-- Removed sections: none (template sections retained and populated)
+- Version change: 1.0.0 -> 1.1.0
+- Modified principles/sections: Additional Constraints updated to specify PostgreSQL
+- Added guidance: Primary DB = PostgreSQL; migrations-based schema management
 - Templates requiring updates:
 	- .specify/templates/plan-template.md ✅ updated (Constitution Check explicit)
 	- .specify/templates/spec-template.md ✅ updated (mandatory sections reminder)
-	- .specify/templates/tasks-template.md ⚠ pending (TDD alignment; no change required)
+	- .specify/templates/tasks-template.md ⚠ pending (already aligned with TDD)
 - Follow-up TODOs:
-	- RATIFICATION_DATE intentionally deferred (unknown). See deferred items below.
+	- RATIFICATION_DATE intentionally deferred (TODO(RATIFICATION_DATE)).
 -->
 
 ## Core Principles
@@ -46,6 +45,13 @@ latencies). Sensitive data MUST NOT be emitted to logs.
 - Secrets: Store outside source control (env vars, Azure Key Vault). Do not check secrets
 	into repo.
 
+- Primary database: PostgreSQL is the preferred primary database for the project.
+	- Use managed providers (e.g., Azure Database for PostgreSQL) when possible for
+		production. Local development may use a local Postgres instance or a container.
+	- Use a migrations-based approach (EF Core Migrations, FluentMigrator, or equivalent)
+		for schema changes. Rationale: PostgreSQL offers robust SQL features, extension
+		ecosystem, and strong .NET ecosystem support.
+
 ## Development Workflow & Quality Gates
 - PRs are REQUIRED for changes to `main`. Each PR MUST include:
 	- A short description of the change and rationale
@@ -72,7 +78,7 @@ This constitution is the canonical guidance for engineering decisions in this re
 - Compliance reviews SHOULD run quarterly; CI checks that encode constitutional rules
 	MUST be fixed before merging dependent work.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): "Original adoption date unknown" | **Last Amended**: 2025-09-26
+**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE): "Original adoption date unknown" | **Last Amended**: 2025-09-26
 
 <!-- Deferred items
 - TODO(RATIFICATION_DATE): Ask stakeholders to provide original ratification date or
