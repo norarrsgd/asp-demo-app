@@ -36,12 +36,12 @@
 [Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
+**Language/Version**: C# 12 with .NET 9.0
+**Primary Dependencies**: ASP.NET Core 9.0 (Minimal APIs), Dapper, Npgsql, JWT Bearer
+**Storage**: PostgreSQL with Dapper ORM
+**Testing**: NUnit, Moq, FluentAssertions, ASP.NET Core Testing (planned)
+**Target Platform**: Cross-platform (.NET 9)
+**Project Type**: Feature-first microservices architecture
 **Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
 **Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
@@ -52,8 +52,14 @@
 This section is auto-populated from `.specify/memory/constitution.md` and MUST verify:
 - Test-First requirement: contract and integration tests exist for the feature and are added
    before implementation tasks.
-- Explicit types guidance: public DTOs/endpoints use explicit types.
-- Feature folder structure: new feature follows the feature-folder convention.
+- Explicit types guidance: public DTOs/endpoints use explicit types with modern C# features.
+- Modern C# features: primary constructors for DI, record types for DTOs, collection expressions,
+   target-typed new, switch expressions, and expression bodies where appropriate.
+- Feature folder structure: new feature follows the feature-folder convention with required
+   Program.cs, GlobalUsings.cs, and proper folder structure (Services/, Endpoints/, Models/).
+- Framework compliance: .NET 9, C# 12, nullable reference types enabled, warnings as errors.
+- Data access: PostgreSQL with Dapper, repository pattern with interfaces.
+- Authentication: JWT with proper configuration if applicable.
 - Observability: basic logging/metrics guidance documented when applicable.
 
 [Gates determined based on constitution file]
