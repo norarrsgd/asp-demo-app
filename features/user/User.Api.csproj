@@ -9,15 +9,15 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9"/>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9" />
         <PackageReference Include="Microsoft.OpenApi" Version="2.3.2" />
         <PackageReference Include="System.Text.Json" Version="9.0.9" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Common\Common.csproj" />
-      <ProjectReference Include="..\Models\Models.csproj" />
-      <ProjectReference Include="..\Repository\Repository.csproj" />
+        <ProjectReference Include="..\..\common\Common.csproj" />
+        <ProjectReference Include="..\..\models\Models.csproj" />
+        <ProjectReference Include="..\..\repository\Repository.csproj" />
     </ItemGroup>
 
 </Project>

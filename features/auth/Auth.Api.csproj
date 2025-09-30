@@ -16,9 +16,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Common\Common.csproj" />
-      <ProjectReference Include="..\Models\Models.csproj" />
-      <ProjectReference Include="..\Repository\Repository.csproj" />
+        <ProjectReference Include="..\..\common\Common.csproj" />
+        <ProjectReference Include="..\..\models\Models.csproj" />
+        <ProjectReference Include="..\..\repository\Repository.csproj" />
     </ItemGroup>
 
 </Project>
