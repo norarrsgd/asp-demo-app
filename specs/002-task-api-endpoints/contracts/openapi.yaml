@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: Task API
+  version: 0.1.0
+paths:
+  /api/tasks:
+    get:
+      summary: List tasks
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create task
+      responses:
+        '201':
+          description: Created
+  /api/tasks/{id}:
+    put:
+      summary: Update task
+      parameters:
+        - name: id
+          in: path
+          required: true
+      responses:
+        '200':
+          description: OK
+    delete:
+      summary: Delete task
+      parameters:
+        - name: id
+          in: path
+          required: true
+      responses:
+        '204':
+          description: No Content
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+        status:
+          type: string
+          enum: [New, InProgress, Done]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
