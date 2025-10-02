@@ -1,8 +1,8 @@
-@Auth_TaskManager_HostAddress = http://localhost:5283
-@ClientId = your-client-id-here
-@ClientSecret = your-client-secret-here
-@Username = your-username-here
-@Password = your-password-here
+@Auth_TaskManager_HostAddress = http://localhost:5000
+@ClientId = uegAo3HH4HGUd7ApCjMerSwfMdtih5h6
+@ClientSecret = sNNiixApkSFCbt32RLksTEvhnDx7JKj6
+@Username = testuser123
+@Password = SecurePassword123!
 
 ### Authenticate with client credentials
 POST {{Auth_TaskManager_HostAddress}}/api/auth/token

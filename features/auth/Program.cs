@@ -40,7 +40,7 @@ builder.Services.AddAuthorization();
 
 string environment = builder.Environment.EnvironmentName;
 builder.Services.AddScoped<IDbConnection>(_ =>
-	new NpgsqlConnection(builder.Configuration.GetConnectionString(environment)));
+	new NpgsqlConnection(builder.Configuration.GetConnectionString("Development")));
 
 // Register authentication service
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();

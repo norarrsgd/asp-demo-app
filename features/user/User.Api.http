@@ -1,0 +1,78 @@
+@User_Api_HostAddress = http://localhost:5004
+@AccessToken = your-access-token-here
+@UserId = your-user-id-here
+
+### Create a new user account (Anonymous - No auth required)
+POST {{User_Api_HostAddress}}/api/user
+Content-Type: application/json
+
+{
+  "username": "testuser123",
+  "password": "SecurePassword123!",
+  "email": "testuser@example.com",
+  "firstName": "John",
+  "lastName": "Doe"
+}
+
+### Update user account (Requires Authorization)
+PUT {{User_Api_HostAddress}}/api/user/{{UserId}}
+Content-Type: application/json
+Authorization: Bearer {{AccessToken}}
+
+{
+  "username": "updateduser123",
+  "password": "NewSecurePassword123!"
+}
+
+### Update user profile (Requires Authorization)
+PUT {{User_Api_HostAddress}}/api/user/{{UserId}}/profile
+Content-Type: application/json
+Authorization: Bearer {{AccessToken}}
+
+{
+  "email": "updated.email@example.com",
+  "firstName": "Jane",
+  "lastName": "Smith"
+}
+
+### Get user by ID (Requires Authorization)
+GET {{User_Api_HostAddress}}/api/user/{{UserId}}
+Authorization: Bearer {{AccessToken}}
+
+### Example with actual values (Update these before testing)
+### Create user with specific values
+POST {{User_Api_HostAddress}}/api/user
+Content-Type: application/json
+
+{
+  "username": "johndoe2024",
+  "password": "MyPassword123!",
+  "email": "john.doe@company.com",
+  "firstName": "John",
+  "lastName": "Doe"
+}
+
+### Update specific user account
+PUT {{User_Api_HostAddress}}/api/user/12345678-1234-1234-1234-123456789abc
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+{
+  "username": "john.doe.updated",
+  "password": "UpdatedPassword123!"
+}
+
+### Update specific user profile
+PUT {{User_Api_HostAddress}}/api/user/12345678-1234-1234-1234-123456789abc/profile
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+{
+  "email": "john.doe.new@company.com",
+  "firstName": "Jonathan",
+  "lastName": "Doe-Smith"
+}
+
+### Get specific user
+GET {{User_Api_HostAddress}}/api/user/12345678-1234-1234-1234-123456789abc
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...

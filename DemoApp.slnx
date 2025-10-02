@@ -6,10 +6,28 @@
   </Configurations>
   <Folder Name="/features/" />
   <Folder Name="/features/auth/">
-    <Project Path="features/auth/Auth.Api.csproj" />
+    <Project Path="features\auth\Auth.Api.csproj" Type="Classic C#">
+      <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
+      <Configuration Solution="Debug|x86" Project="Debug|Any CPU" />
+      <Configuration Solution="Release|x64" Project="Release|Any CPU" />
+      <Configuration Solution="Release|x86" Project="Release|Any CPU" />
+    </Project>
+  </Folder>
+  <Folder Name="/features/tasks/">
+    <Project Path="features\tasks\Task.Api.csproj" Type="Classic C#">
+      <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
+      <Configuration Solution="Debug|x86" Project="Debug|Any CPU" />
+      <Configuration Solution="Release|x64" Project="Release|Any CPU" />
+      <Configuration Solution="Release|x86" Project="Release|Any CPU" />
+    </Project>
   </Folder>
   <Folder Name="/features/user/">
-    <Project Path="features/user/User.Api.csproj" />
+    <Project Path="features\user\User.Api.csproj" Type="Classic C#">
+      <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
+      <Configuration Solution="Debug|x86" Project="Debug|Any CPU" />
+      <Configuration Solution="Release|x64" Project="Release|Any CPU" />
+      <Configuration Solution="Release|x86" Project="Release|Any CPU" />
+    </Project>
   </Folder>
   <Project Path="common\Common.csproj">
     <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
